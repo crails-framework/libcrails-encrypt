@@ -35,34 +35,6 @@ struct Key
   ~Key() { OPENSSL_cleanse(bytes, sizeof(bytes)); }
 };
 
-static string base64_encode(const string& in)
-{
-  string out(4 * ((in.size() + 2) / 3) + 1, '\0'); // + NUL written by OpenSSL
-
-  EVP_EncodeBlock(reinterpret_cast<unsigned char*>(out.data()),
-                  reinterpret_cast<const unsigned char*>(in.data()), in.size());
-  out.pop_back();
-  return out;
-}
-
-static string base64_decode(string in)
-{
-  while (!in.empty() && isspace(static_cast<unsigned char>(in.back())))
-    in.pop_back();
-  if (in.empty() || in.size() % 4 != 0)
-    throw boost_ext::runtime_error("Cipher: invalid base64 input");
-
-  string out(in.size() / 4 * 3, '\0');
-  int length = EVP_DecodeBlock(reinterpret_cast<unsigned char*>(out.data()),
-                               reinterpret_cast<const unsigned char*>(in.data()), in.size());
-  if (length < 0)
-    throw boost_ext::runtime_error("Cipher: invalid base64 input");
-  for (size_t i = in.size() ; i > 0 && in[i - 1] == '=' ; --i)
-    --length;
-  out.resize(length);
-  return out;
-}
-
 string Cipher::encrypt(const string& plaintext, const string& pass) const
 {
   string out(header_size + plaintext.size() + tag_size, '\0');
