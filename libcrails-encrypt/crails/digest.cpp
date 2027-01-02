@@ -1,5 +1,5 @@
 #include "digest.hpp"
-#include <stdexcept>
+#include <crails/utils/backtrace.hpp>
 
 using namespace std;
 using namespace Crails;
@@ -27,6 +27,6 @@ const EVP_MD* Digest::find_by_name(const string& strategy)
   const EVP_MD* md = EVP_get_digestbyname(strategy.c_str());
 
   if (!md)
-    throw runtime_error("unknown digest routine `" + strategy + '`');
+    throw boost_ext::runtime_error("unknown digest routine `" + strategy + '`');
   return md;
 }
